@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alphagen Learning Roadmap · Ages 7–9</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Poppins per Alphagen 2026 Brand Guidelines -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Poppins', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              purple: '#5E48C4',
+              purpleDark: '#4A3AAD',
+              purpleMid: '#7B6ED4',
+              purplePale: '#EAE7FE',
+              purpleGhost: '#F5F4FF',
+              yellow: '#FFD071',
+              yellowDark: '#E6B84A',
+              yellowPale: '#FFF3CC',
+              cyan: '#59E4FB',
+              cyanDark: '#055F6E',
+              cyanPale: '#E0FAFE',
+              coral: '#ED5661',
+              coralDark: '#993040',
+              coralPale: '#FFF0F1',
+              nearBlack: '#1A1A1A',
+              darkGrey: '#404048',
+              midGrey: '#888896',
+              lightGrey: '#F2F2F4',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #ffffff;
+      color: #1A1A1A;
+      overflow-x: hidden;
+    }
+
+    /* Key highlight underline per Brand Guide Sec 04 */
+    .yellow-underline {
+      position: relative;
+      display: inline-block;
+      z-index: 1;
+    }
+    .yellow-underline::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 4px;
+      width: 100%;
+      height: 12px;
+      background-color: #FFD071;
+      z-index: -1;
+      border-radius: 4px;
+    }
+
+    /* Zigzag Pipe Timeline Architecture adapted from user snippet */
+    .roadmap-timeline {
+      list-style: none;
+      padding: 0;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 210px));
+      justify-content: center;
+      position: relative;
+    }
+
+    .roadmap-node {
+      grid-column: span 2;
+      position: relative;
+      border-radius: 56px;
+      padding: 18px 24px;
+      border: 18px solid transparent;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+      /* 3-layer background: inner pill -> accent ring -> outer pipe connector */
+      background:
+        linear-gradient(#5E48C4 0 0) content-box,
+        linear-gradient(var(--ring-color, #FFD071) 0 0) padding-box,
+        linear-gradient(var(--pipe-dir, 90deg), transparent 74%, #7B6ED4 0) border-box;
+    }
+
+    .roadmap-node:hover {
+      transform: scale(1.02);
+      filter: brightness(1.03);
+    }
+
+    .roadmap-node.active-node {
+      background:
+        linear-gradient(#4A3AAD 0 0) content-box,
+        linear-gradient(var(--ring-color, #FFD071) 0 0) padding-box,
+        linear-gradient(var(--pipe-dir, 90deg), transparent 74%, #7B6ED4 0) border-box;
+    }
+
+    /* Even nodes shift right and flip pipe direction */
+    .roadmap-node:nth-child(even) {
+      grid-column-end: -1;
+      --pipe-dir: -90deg;
+      --ring-color: #EAE7FE;
+    }
+
+    /* AI / ML node uses functional Cyan accent per Brand Guide Sec 02 & 08 */
+    .roadmap-node.node-ai {
+      --ring-color: #59E4FB;
+    }
+
+    /* Detour track nodes use distinct Alphagen Yellow-forward styling */
+    .roadmap-node.node-detour {
+      --ring-color: #FFD071;
+      background:
+        linear-gradient(#4A3AAD 0 0) content-box,
+        linear-gradient(var(--ring-color, #FFD071) 0 0) padding-box,
+        linear-gradient(var(--pipe-dir, 90deg), transparent 74%, #E6B84A 0) border-box;
+    }
+    .roadmap-node.node-detour:nth-child(even) {
+      --pipe-dir: -90deg;
+      --ring-color: #FFF3CC;
+    }
+    .roadmap-node.node-detour.active-node {
+      background:
+        linear-gradient(#1A1A1A 0 0) content-box,
+        linear-gradient(var(--ring-color, #FFD071) 0 0) padding-box,
+        linear-gradient(var(--pipe-dir, 90deg), transparent 74%, #E6B84A 0) border-box;
+    }
+
+    .roadmap-node:not(:last-child) {
+      margin-bottom: -18px;
+    }
+
+    /* Side Outcome Callout - hidden by default until milestone is clicked */
+    .node-callout {
+      position: absolute;
+      left: calc(100% + 42px);
+      top: 50%;
+      transform: translateY(-50%) scale(0.95);
+      width: 265px;
+      text-align: left;
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.25s;
+      z-index: 20;
+    }
+
+    .roadmap-node.active-node .node-callout {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(-50%) scale(1);
+    }
+
+    .roadmap-node:nth-child(even) .node-callout {
+      left: auto;
+      right: calc(100% + 42px);
+      text-align: right;
+    }
+
+    /* Dotted connector line between pipe and callout */
+    .node-callout::before {
+      content: "";
+      position: absolute;
+      height: 10px;
+      top: calc(50% - 5px);
+      right: calc(100% + 8px);
+      width: 52px;
+      background: repeating-linear-gradient(-90deg, #FFD071 0 6px, transparent 0 11px) 50%/100% 3px no-repeat;
+    }
+
+    .roadmap-node:nth-child(even) .node-callout::before {
+      right: auto;
+      left: calc(100% + 8px);
+      background: repeating-linear-gradient(90deg, #7B6ED4 0 6px, transparent 0 11px) 50%/100% 3px no-repeat;
+    }
+
+    .roadmap-node.node-ai .node-callout::before {
+      background: repeating-linear-gradient(90deg, #59E4FB 0 6px, transparent 0 11px) 50%/100% 3px no-repeat;
+    }
+
+    /* Responsive adjustments for smaller screens */
+    @media (max-width: 960px) {
+      .roadmap-timeline {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        max-width: 540px;
+        padding: 0 16px;
+      }
+
+      .roadmap-node {
+        border: 8px solid var(--ring-color, #FFD071);
+        border-radius: 28px;
+        background: #5E48C4 !important;
+        margin-bottom: 0 !important;
+        padding: 20px;
+      }
+
+      .roadmap-node.node-detour {
+        background: #4A3AAD !important;
+      }
+
+      .roadmap-node.active-node {
+        background: #4A3AAD !important;
+      }
+
+      .node-callout,
+      .roadmap-node:nth-child(even) .node-callout {
+        position: static;
+        transform: none !important;
+        width: 100%;
+        text-align: left;
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px dashed rgba(255, 255, 255, 0.25);
+        display: none;
+      }
+
+      .roadmap-node.active-node .node-callout,
+      .roadmap-node.active-node:nth-child(even) .node-callout {
+        display: block;
+      }
+
+      .node-callout::before,
+      .roadmap-node:nth-child(even) .node-callout::before {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-white min-h-screen selection:bg-brand-yellow selection:text-brand-nearBlack">
+
+  <!-- Top Brand Header -->
+  <header class="w-full border-b border-brand-purplePale bg-white/95 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <!-- Alphagen Logo -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-brand-purple flex items-center justify-center text-brand-yellow font-extrabold text-xl shadow-sm">
+          ✦
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight text-brand-nearBlack">Alphagen</span>
+          <span class="text-xs font-semibold uppercase tracking-widest text-brand-purple block -mt-1">Learning</span>
+        </div>
+      </div>
+
+      <!-- Age Track Pill -->
+      <div class="flex items-center gap-2 bg-brand-purpleGhost border border-brand-purplePale px-4 py-1.5 rounded-full">
+        <span class="text-brand-yellowDark font-bold text-sm">✦</span>
+        <span class="text-xs sm:text-sm font-semibold text-brand-purple uppercase tracking-wider">Alpha Sparks · Ages 7–9</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section (Cleaned per instructions: removed "From playful block logic..." & top core foundation box) -->
+  <section class="max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-6 text-center">
+    <h1 class="text-3xl sm:text-5xl font-extrabold text-brand-nearBlack tracking-tight leading-[1.08] mb-4">
+      Learning Roadmap <span class="yellow-underline">7 to 9</span>
+    </h1>
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-purpleGhost border border-brand-purplePale text-brand-purple text-xs sm:text-sm font-semibold">
+      <span>✦</span>
+      <span>Click any milestone on the path to reveal its learning outcome</span>
+    </div>
+  </section>
+
+  <!-- Main Roadmap Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+    
+    <!-- MAIN ZIGZAG PIPE ROADMAP -->
+    <div class="relative py-4">
+      <!-- Start Cap -->
+      <div class="flex justify-center mb-3">
+        <div class="px-6 py-2.5 rounded-full bg-brand-yellow text-brand-nearBlack font-extrabold text-xs sm:text-sm uppercase tracking-widest shadow-sm flex items-center gap-2">
+          <span>✦</span> Start Journey
+        </div>
+      </div>
+
+      <ul class="roadmap-timeline" id="main-roadmap-list">
+        <!-- Milestone 1: Coding Fundamentals (Scratch) -->
+        <li class="roadmap-node" data-id="coding" onclick="toggleModule(this)">
+          <div class="inner-pill text-white text-center py-2 px-3">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-brand-yellow text-[11px] font-bold uppercase tracking-wider mb-1.5">
+              <span>Step 01</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold leading-tight">Coding Fundamentals</h3>
+            <!-- Official Scratch Cat + Wordmark Emblem -->
+            <div class="mt-2.5 inline-flex items-center gap-2 bg-[#5725D8] border border-white/25 text-white px-3.5 py-1.5 rounded-full text-xs font-extrabold shadow-sm">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 36 36" fill="none">
+                <circle cx="18" cy="18" r="17" fill="#FF9F1C" stroke="#FFFFFF" stroke-width="2"/>
+                <path d="M10 12L12 7L16 10.5C17.3 10.2 18.7 10.2 20 10.5L24 7L26 12C27.2 13.8 27.8 16 27.5 18.3C27 22.8 22.8 26 18 26C13.2 26 9 22.8 8.5 18.3C8.2 16 8.8 13.8 10 12Z" fill="#FF9F1C" stroke="#1A1A1A" stroke-width="1.6"/>
+                <ellipse cx="18" cy="20.5" rx="6.5" ry="4.5" fill="#FFFFFF"/>
+                <circle cx="14.5" cy="15.5" r="2.2" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.2"/>
+                <circle cx="21.5" cy="15.5" r="2.2" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="1.2"/>
+                <circle cx="15" cy="15.5" r="1" fill="#1A1A1A"/>
+                <circle cx="21" cy="15.5" r="1" fill="#1A1A1A"/>
+                <ellipse cx="18" cy="18" rx="1.6" ry="1.1" fill="#1A1A1A"/>
+                <path d="M15.5 21C16.8 22.3 19.2 22.3 20.5 21" stroke="#1A1A1A" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+              <span class="tracking-wide text-[#FFB732] drop-shadow-xs">SCRATCH</span>
+            </div>
+          </div>
+
+          <!-- Side Outcome Callout (Visible on Click) -->
+          <div class="node-callout">
+            <div class="bg-brand-purpleGhost border-2 border-brand-purple rounded-2xl p-4 shadow-md">
+              <div class="flex flex-wrap gap-1 mb-2">
+                <span class="px-2 py-0.5 rounded bg-brand-yellow text-brand-nearBlack text-[11px] font-bold">Coding Fundamentals</span>
+                <span class="px-2 py-0.5 rounded bg-brand-purplePale text-brand-purple text-[11px] font-semibold">Playable Games</span>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-brand-nearBlack leading-snug">
+                Learn coding fundamentals by creating playable games in Scratch.
+              </p>
+            </div>
+          </div>
+        </li>
+
+        <!-- Milestone 2: AI & Machine Learning (PictoBlox + Teachable Machine) -->
+        <li class="roadmap-node node-ai" data-id="ai" onclick="toggleModule(this)">
+          <div class="inner-pill text-white text-center py-2 px-3">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-cyan/25 text-brand-cyan text-[11px] font-bold uppercase tracking-wider mb-1.5">
+              <span>Step 02</span> · <span>AI Literacy</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold leading-tight">AI &amp; Machine Learning</h3>
+            <!-- PictoBlox Bear Mascot + Teachable Machine Logos -->
+            <div class="mt-2.5 flex flex-wrap justify-center gap-1.5">
+              <span class="inline-flex items-center gap-1.5 bg-white text-brand-nearBlack px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm">
+                <!-- PictoBlox Bear with Cyan Goggles SVG -->
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 32 32" fill="none">
+                  <circle cx="8" cy="8" r="4" fill="#D4954A" stroke="#2D1B0E" stroke-width="1.5"/>
+                  <circle cx="24" cy="8" r="4" fill="#D4954A" stroke="#2D1B0E" stroke-width="1.5"/>
+                  <circle cx="16" cy="17" r="11" fill="#E2A456" stroke="#2D1B0E" stroke-width="1.5"/>
+                  <rect x="6" y="11" width="20" height="8" rx="3.5" fill="#7CE4F7" stroke="#0D1642" stroke-width="2"/>
+                  <ellipse cx="16" cy="22" rx="5.5" ry="4" fill="#F8DEC0"/>
+                  <ellipse cx="16" cy="20" rx="2.2" ry="1.4" fill="#4A2511"/>
+                </svg>
+                PictoBlox
+              </span>
+              <span class="inline-flex items-center gap-1.5 bg-white text-brand-nearBlack px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="4" width="18" height="16" rx="4" fill="#1A73E8"/>
+                  <path d="M8 12H16M12 8V16" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+                Teachable Machine
+              </span>
+            </div>
+          </div>
+
+          <div class="node-callout">
+            <div class="bg-brand-cyanPale border-2 border-brand-cyanDark rounded-2xl p-4 shadow-md">
+              <div class="flex flex-wrap gap-1 mb-2 md:justify-end">
+                <span class="px-2 py-0.5 rounded bg-brand-cyan text-brand-cyanDark text-[11px] font-bold">Train &amp; Test Model</span>
+                <span class="px-2 py-0.5 rounded bg-white text-brand-cyanDark text-[11px] font-semibold">AI Games</span>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-brand-nearBlack leading-snug">
+                Build games using block-based coding and learn AI fundamentals by training and testing models.
+              </p>
+            </div>
+          </div>
+        </li>
+
+        <!-- Milestone 3: Web Design (Wix) -->
+        <li class="roadmap-node" data-id="web" onclick="toggleModule(this)">
+          <div class="inner-pill text-white text-center py-2 px-3">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-brand-yellow text-[11px] font-bold uppercase tracking-wider mb-1.5">
+              <span>Step 03</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold leading-tight">Web Design</h3>
+            <!-- Wix Circular Black Badge Logo -->
+            <div class="mt-2.5 inline-flex items-center gap-2 bg-white text-brand-nearBlack px-3 py-1 rounded-full text-xs font-extrabold shadow-sm">
+              <span class="w-5 h-5 rounded-full bg-black text-white flex items-center justify-center text-[8px] font-black tracking-tighter">WIX</span>
+              <span>Wix</span>
+            </div>
+          </div>
+
+          <div class="node-callout">
+            <div class="bg-brand-purpleGhost border-2 border-brand-purple rounded-2xl p-4 shadow-md">
+              <div class="flex flex-wrap gap-1 mb-2">
+                <span class="px-2 py-0.5 rounded bg-brand-yellow text-brand-nearBlack text-[11px] font-bold">Simple Websites</span>
+                <span class="px-2 py-0.5 rounded bg-brand-purplePale text-brand-purple text-[11px] font-semibold">Web Designing</span>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-brand-nearBlack leading-snug">
+                Create simple websites and learn the basics of web designing.
+              </p>
+            </div>
+          </div>
+        </li>
+
+        <!-- Milestone 4: Robotics, Circuitry & IoT Level 1 (micro:bit) -->
+        <li class="roadmap-node" data-id="iot1" onclick="toggleModule(this)">
+          <div class="inner-pill text-white text-center py-2 px-3">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-brand-yellow text-[11px] font-bold uppercase tracking-wider mb-1.5">
+              <span>Step 04</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold leading-tight">Robotics, Circuitry &amp; IoT · Level 1</h3>
+            <!-- Official micro:bit Logo -->
+            <div class="mt-2.5 inline-flex items-center gap-2 bg-white text-brand-nearBlack px-3.5 py-1 rounded-full text-xs font-bold shadow-sm">
+              <svg class="w-6 h-3.5 shrink-0" viewBox="0 0 36 20" fill="none">
+                <rect x="2" y="2" width="32" height="16" rx="8" stroke="#1A1A1A" stroke-width="3.2"/>
+                <circle cx="11.5" cy="10" r="2.3" fill="#1A1A1A"/>
+                <circle cx="24.5" cy="10" r="2.3" fill="#1A1A1A"/>
+              </svg>
+              <span>micro:bit</span>
+            </div>
+          </div>
+
+          <div class="node-callout">
+            <div class="bg-brand-purpleGhost border-2 border-brand-purple rounded-2xl p-4 shadow-md">
+              <div class="flex flex-wrap gap-1 mb-2 md:justify-end">
+                <span class="px-2 py-0.5 rounded bg-brand-yellow text-brand-nearBlack text-[11px] font-bold">Physical Computing</span>
+                <span class="px-2 py-0.5 rounded bg-brand-purplePale text-brand-purple text-[11px] font-semibold">Step Counter &amp; Thermometer</span>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-brand-nearBlack leading-snug">
+                Learn physical computing basics with micro:bit and build projects like a step counter and thermometer.
+              </p>
+            </div>
+          </div>
+        </li>
+
+        <!-- Milestone 5: Robotics, Circuitry & IoT Level 2 (micro:bit + EDU:BIT cropped logo) -->
+        <li class="roadmap-node" data-id="iot2" onclick="toggleModule(this)">
+          <div class="inner-pill text-white text-center py-2 px-3">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-brand-yellow text-[11px] font-bold uppercase tracking-wider mb-1.5">
+              <span>Step 05</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold leading-tight">Robotics, Circuitry &amp; IoT · Level 2</h3>
+            <!-- micro:bit + Cropped EDU:BIT Yellow Cloud Logo -->
+            <div class="mt-2.5 flex flex-wrap justify-center gap-1.5">
+              <span class="inline-flex items-center gap-1.5 bg-white text-brand-nearBlack px-2.5 py-1 rounded-full text-[11px] font-bold shadow-sm">
+                <svg class="w-5 h-3 shrink-0" viewBox="0 0 36 20" fill="none">
+                  <rect x="2" y="2" width="32" height="16" rx="8" stroke="#1A1A1A" stroke-width="3.2"/>
+                  <circle cx="11.5" cy="10" r="2.3" fill="#1A1A1A"/>
+                  <circle cx="24.5" cy="10" r="2.3" fill="#1A1A1A"/>
+                </svg>
+                micro:bit
+              </span>
+              <!-- Cropped EDU:BIT Yellow Blob Badge (no extra poster text) -->
+              <span class="inline-flex items-center justify-center bg-[#F9F01F] border-2 border-[#1A1A1A] text-[#1A1A1A] px-3 py-0.5 rounded-2xl text-xs font-black tracking-wider shadow-sm">
+                EDU:BIT
+              </span>
+            </div>
+          </div>
+
+          <div class="node-callout">
+            <div class="bg-brand-purpleGhost border-2 border-brand-purple rounded-2xl p-4 shadow-md">
+              <div class="flex flex-wrap gap-1 mb-2">
+                <span class="px-2 py-0.5 rounded bg-brand-yellow text-brand-nearBlack text-[11px] font-bold">Traffic Control</span>
+                <span class="px-2 py-0.5 rounded bg-brand-purplePale text-brand-purple text-[11px] font-semibold">Smart Security</span>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-brand-nearBlack leading-snug">
+                Design real-life systems including traffic control systems and smart security systems.
+              </p>
+            </div>
+          </div>
+        </li>
+
+        <!-- Milestone 6: Python Edublock -->
+        <li class="roadmap-node" data-id="python" onclick="toggleModule(this)">
+          <div class="inner-pill text-white text-center py-2 px-3">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 text-brand-yellow text-[11px] font-bold uppercase tracking-wider mb-1.5">
+              <span>Step 06</span>
+            </div>
+            <h3 class="text-lg sm:text-xl font-bold leading-tight">Python Edublock</h3>
+            <!-- EduBlocks Puzzle-Piece Logo -->
+            <div class="mt-2.5 inline-flex items-center gap-1.5 bg-[#1B66E1] text-white px-3.5 py-1 rounded-full text-xs font-extrabold shadow-sm">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+                <path d="M3 5H9.5C9.5 6.4 10.6 7.5 12 7.5C13.4 7.5 14.5 6.4 14.5 5H21V19H14.5C14.5 20.4 13.4 21.5 12 21.5C10.6 21.5 9.5 20.4 9.5 19H3V5Z" fill="#FFFFFF"/>
+              </svg>
+              <span class="tracking-tight">edublocks</span>
+            </div>
+          </div>
+
+          <div class="node-callout">
+            <div class="bg-brand-purpleGhost border-2 border-brand-purple rounded-2xl p-4 shadow-md">
+              <div class="flex flex-wrap gap-1 mb-2 md:justify-end">
+                <span class="px-2 py-0.5 rounded bg-brand-yellow text-brand-nearBlack text-[11px] font-bold">Python Foundation</span>
+                <span class="px-2 py-0.5 rounded bg-brand-purplePale text-brand-purple text-[11px] font-semibold">Block-Based</span>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-brand-nearBlack leading-snug">
+                Foundation of Python coding · Learn Python basics using block-based programming.
+              </p>
+            </div>
+          </div>
+        </li>
+      </ul>
+
+      <!-- CREATIVE DETOUR TRACK (Styled as a continuous zigzag roadmap track, no "optional" label) -->
+      <div class="relative mt-6 pt-4">
+        <!-- Branching Track Connector -->
+        <div class="flex flex-col items-center justify-center mb-4">
+          <div class="h-10 w-1 border-l-4 border-dashed border-brand-yellowDark"></div>
+          <div class="px-5 py-2 rounded-full bg-brand-yellowPale border-2 border-brand-yellowDark text-brand-nearBlack text-xs sm:text-sm font-extrabold uppercase tracking-wider flex items-center gap-2 shadow-sm">
+            <span>↳</span>
+            <span>Creative Design Detour Track · Love Designing?</span>
+          </div>
+        </div>
+
+        <!-- Detour Zigzag Timeline (Matches main roadmap visual flow) -->
+        <ul class="roadmap-timeline" id="detour-roadmap-list">
+          <!-- Detour Step 1: AR & VR (Delightex) -->
+          <li class="roadmap-node node-detour" data-id="arvr" onclick="toggleModule(this)">
+            <div class="inner-pill text-white text-center py-2 px-3">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-yellow/25 text-brand-yellow text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                <span>Detour 01</span>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold leading-tight">AR &amp; VR</h3>
+              <!-- Official Delightex Gradient Play-X Logo -->
+              <div class="mt-2.5 inline-flex items-center gap-2 bg-white text-brand-nearBlack px-3.5 py-1 rounded-full text-xs font-extrabold shadow-sm">
+                <span class="w-5 h-5 rounded-md flex items-center justify-center" style="background: linear-gradient(135deg, #F25C3B 0%, #9E19D6 100%);">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none">
+                    <path d="M4 7L10 12L4 17V7Z" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+                    <path d="M13 7L20 17M20 7L13 17" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                <span>Delightex</span>
+              </div>
+            </div>
+
+            <div class="node-callout">
+              <div class="bg-brand-yellowPale border-2 border-brand-yellowDark rounded-2xl p-4 shadow-md">
+                <div class="flex flex-wrap gap-1 mb-2">
+                  <span class="px-2 py-0.5 rounded bg-brand-purple text-white text-[11px] font-bold">3D Worlds</span>
+                  <span class="px-2 py-0.5 rounded bg-white text-brand-nearBlack text-[11px] font-semibold">Block Coding</span>
+                </div>
+                <p class="text-xs sm:text-sm font-semibold text-brand-nearBlack leading-snug">
+                  Create 3D worlds using code block coding.
+                </p>
+              </div>
+            </div>
+          </li>
+
+          <!-- Detour Step 2: 3D Modeling (Tinkercad) -->
+          <li class="roadmap-node node-detour" data-id="tinkercad" onclick="toggleModule(this)">
+            <div class="inner-pill text-white text-center py-2 px-3">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-brand-yellow/25 text-brand-yellow text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                <span>Detour 02</span>
+              </div>
+              <h3 class="text-lg sm:text-xl font-bold leading-tight">3D Modeling</h3>
+              <!-- Official 3x3 Colored Grid Tinkercad Logo -->
+              <div class="mt-2.5 inline-flex items-center gap-2 bg-white text-brand-nearBlack px-3.5 py-1 rounded-full text-xs font-extrabold shadow-sm">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none">
+                  <rect x="2" y="2" width="6" height="6" fill="#E84A27"/>
+                  <rect x="9" y="2" width="6" height="6" fill="#F37321"/>
+                  <rect x="16" y="2" width="6" height="6" fill="#F89820"/>
+                  <rect x="2" y="9" width="6" height="6" fill="#2BB673"/>
+                  <rect x="9" y="9" width="6" height="6" fill="#8DC63F"/>
+                  <rect x="16" y="9" width="6" height="6" fill="#D7DF23"/>
+                  <rect x="2" y="16" width="6" height="6" fill="#1B75BC"/>
+                  <rect x="9" y="16" width="6" height="6" fill="#27AAE1"/>
+                  <rect x="16" y="16" width="6" height="6" fill="#6DCFF6"/>
+                </svg>
+                <span>Tinkercad</span>
+              </div>
+            </div>
+
+            <div class="node-callout">
+              <div class="bg-brand-yellowPale border-2 border-brand-yellowDark rounded-2xl p-4 shadow-md">
+                <div class="flex flex-wrap gap-1 mb-2 md:justify-end">
+                  <span class="px-2 py-0.5 rounded bg-brand-purple text-white text-[11px] font-bold">3D Models</span>
+                  <span class="px-2 py-0.5 rounded bg-white text-brand-nearBlack text-[11px] font-semibold">Codeblocks</span>
+                </div>
+                <p class="text-xs sm:text-sm font-semibold text-brand-nearBlack leading-snug">
+                  Create and learn to build 3D models in Codeblocks and master basics of coding.
+                </p>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Graduation / Next Age Band Footer Marker -->
+      <div class="mt-12 text-center">
+        <div class="inline-flex flex-col sm:flex-row items-center gap-3 px-6 py-3.5 rounded-2xl bg-brand-purple text-white shadow-md">
+          <span class="text-brand-yellow text-xl">✦</span>
+          <div class="text-left">
+            <p class="text-xs uppercase tracking-widest text-brand-purplePale font-semibold">Ready for the Next Leap</p>
+            <p class="text-sm sm:text-base font-bold">Graduates to Alpha Builders (Ages 10–12)</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Toggle learning outcome visibility strictly on click
+    function toggleModule(clickedEl) {
+      const wasActive = clickedEl.classList.contains('active-node');
+
+      // Hide all currently visible outcomes
+      document.querySelectorAll('.roadmap-node').forEach(node => {
+        node.classList.remove('active-node');
+      });
+
+      // Reveal the clicked node's learning outcome (or close if clicking the same active node)
+      if (!wasActive) {
+        clickedEl.classList.add('active-node');
+      }
+    }
+  </script>
+</body>
+</html>
